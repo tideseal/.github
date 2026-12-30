@@ -39,10 +39,11 @@ Gate 0 must close before any mainnet deployment.
 - [ ] Three separate 2-of-3 multisigs with independent signers announced before deployment.
 - [ ] Final parameters frozen; audit commit recorded as the deployment commit.
 
-Progress and open work are tracked on the [TIDESEAL Roadmap](https://github.com/orgs/tideseal/projects) board.
+Progress and open work are tracked on the [TIDESEAL Roadmap](https://github.com/orgs/tideseal/projects/1) board.
 
 ## Links
 
 - Contracts: https://github.com/tideseal/contracts
 - Rust tools: https://github.com/tideseal/tools
+- Roadmap board: https://github.com/orgs/tideseal/projects/1
 - Website: `tideseal.pages.dev` (planned, not live yet)
