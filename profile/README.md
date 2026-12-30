@@ -11,7 +11,7 @@ TIDESEAL ($TSEA) is a fixed-supply BEP-20 token on BNB Chain. It has one Pancake
 | [`contracts`](https://github.com/tideseal/contracts) | Public | Solidity 0.8.30 contracts: TSEA, FeeVault, FeeRouter, FounderPool, FounderLock, BurnEngine, Bootstrap one-shot deployer, and TickMath. Foundry tests, CI, and the audit scope. |
 | [`tools`](https://github.com/tideseal/tools) | Public | Rust workspace for off-chain work: `tideseal-core` (TickMath port, Bootstrap parameter generator, founder schedule, BP1 math) and `tideseal-cli`. |
 
-Documentation (`TOKENOMICS.md`, `SECURITY.md`, `AUDIT-SCOPE.md`, `DEPLOYMENT.md`) is being written in `contracts/docs` before Gate 0 closes. Until then, the contracts and tests are the source of truth.
+Documentation lives in [`contracts/docs`](https://github.com/tideseal/contracts/tree/main/docs): [TOKENOMICS](https://github.com/tideseal/contracts/blob/main/docs/TOKENOMICS.md), [SECURITY](https://github.com/tideseal/contracts/blob/main/docs/SECURITY.md), [AUDIT-SCOPE](https://github.com/tideseal/contracts/blob/main/docs/AUDIT-SCOPE.md), and [DEPLOYMENT](https://github.com/tideseal/contracts/blob/main/docs/DEPLOYMENT.md).
 
 ## How the token is set up
 
@@ -31,8 +31,8 @@ TSEA is a meme coin with no intrinsic value and no expectation of financial retu
 
 Gate 0 must close before any mainnet deployment.
 
-- [x] Contracts implemented with Foundry tests: 47 unit tests, plus a BSC fork test of the one-shot Bootstrap against PancakeSwap v3.
-- [x] `tools` Rust math matches contract outputs for ticks, Bootstrap parameters, founder schedule, and BP1.
+- [x] Contracts implemented with Foundry tests: 47 unit tests and 5 BSC fork tests (one-shot Bootstrap, chunked oracle growth, fee flow + settlement + BP1, below-minSpend retry, circuit-breaker skip).
+- [x] `tools` Rust math matches contract outputs for ticks, Bootstrap parameters, founder schedule, BP1, and BurnEngine quotes; the `tideseal-keeper` crate handles chunked oracle growth and settlement.
 - [ ] Independent human review or audit with no open Critical or High findings.
 - [ ] Audit funding or letter of intent secured.
 - [ ] FeeVault behavior verified, full ownership map published, deployment simulation run.
