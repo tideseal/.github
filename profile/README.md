@@ -92,8 +92,8 @@ Once per 7-day epoch, within 30 minutes of the boundary, anyone may call `settle
 | Check | Current status (1 Jan 2027) |
 |---|---|
 | Contracts tests | **150 unit test functions + 4 stateful invariant suites (11 invariant functions, 64 runs × 64 calls) + 5 BSC fork tests**. Local: 154 passed, 0 failed, 5 fork skipped; fork rerun 5/5 at `eafd1d2` (src unchanged). |
-| Contracts CI | GitHub Actions run `53025278420` on `659eb2a`: **success** (fmt, build sizes, tests). |
-| Tools tests | `tideseal-core` 17 + `tideseal-cli` 11 + `tideseal-keeper` 15 + `tideseal-report` 2 = **45 tests**; CI run `53025299637` on `de50d6b`: **success**. |
+| Contracts CI | Candidate audit commit **`fe5f56d`** (docs-only after code `659eb2a`; adds ARCHITECTURE/THREAT-MODEL/FAQ). GitHub Actions run `53025278420` on `659eb2a`: **success** (fmt, build sizes, tests); docs commit CI pending. |
+| Tools tests | `tideseal-core` 17 + `tideseal-cli` 11 + `tideseal-keeper` 15 + `tideseal-report` 2 = **45 tests**; current docs commit `caed22f` (docs-only after `de50d6b`), CI run `53025299637` on `de50d6b`: **success**. |
 | Static analysis | Slither 0.11.6 at `eafd1d2` (src unchanged): 74 results / 17 detector classes; 7 High/Medium-impact results triaged as known false positives/design checks; **not an independent audit**; raw log/JSON tracked privately. |
 | Internal review | Spec-to-code review PASS WITH NOTES v1.5 (notes addressed) + 6-lane deep internal audit; **not independent**. |
 | Independent audit | **Not done.** Gate 0 requires independent human review with no open Critical/High before any deployment. |
