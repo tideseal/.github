@@ -37,7 +37,7 @@ TSEA is a meme coin with no intrinsic value and no expectation of financial retu
 
 Gate 0 must close before any mainnet deployment.
 
-- [x] Contracts implemented with Foundry tests: 47 unit tests and 5 BSC fork tests (one-shot Bootstrap, chunked oracle growth, fee flow + settlement + BP1, below-minSpend retry, circuit-breaker skip).
+- [x] Contracts implemented with Foundry tests: 52 unit tests, 3 stateful invariant suites (FeeRouter, FounderPool/FounderLock, BurnEngine), and 5 BSC fork tests (one-shot Bootstrap, chunked oracle growth, fee flow + settlement + BP1, below-minSpend retry, circuit-breaker skip).
 - [x] `tools` Rust math matches contract outputs for ticks, Bootstrap parameters, founder schedule, BP1, and BurnEngine quotes; the `tideseal-keeper` crate handles chunked oracle growth and settlement.
 - [ ] Independent human review or audit with no open Critical or High findings.
 - [ ] Audit funding or letter of intent secured.
