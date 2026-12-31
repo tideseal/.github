@@ -34,7 +34,7 @@ Fees collected in TSEA are burned in full. WBNB fees split 90% to BurnEngine, 5%
 
 BurnEngine is the Tide Engine. Once per 7-day epoch, within 30 minutes of the boundary, anyone may call `settleEpoch()`. It reads a 60-minute TWAP ending at the boundary, clamps the read to the LP range before pricing (hardening against zero-input boundary skew), spends at most 25% of its WBNB reservoir (capped at 2 WBNB, minimum 0.05 WBNB), buys TSEA with a hard output cap of 5,000,000 TSEA and a 1.5% slippage headroom, burns what it bought, and calls FounderPool to burn its pro-rata share. A circuit breaker skips the protocol's buyback for that epoch if the TWAP rose more than 487 ticks (about 5%) since the last finalized epoch; it does not restrict anyone's trading. There is no owner, keeper privilege, VRF, or upgrade.
 
-The planned starting FDV is $50,000 at a recorded BNB/USD snapshot (example with BNB at $458: $49,808.29 effective after tick alignment), with the LP range currently capped at FDV $250,000,000; the upper range is being simulated for long-term/blue-chip scenarios. Founder and contributor pay comes from OpsVault from Gate 1: at most 40% of the OpsVault WBNB balance at the start of a calendar month (excluding E4 POL funds), invoiced, co-signed, and paid in WBNB or stablecoins. A Tide POL program through the OpsVault Safe runs after launch/Gate 1, using up to 20% of monthly WBNB inflow with the LP NFT held by the Safe; it does not buy within 60 minutes before an epoch boundary and is not a price floor. Details are in the contracts docs.
+The planned starting FDV is $50,000 at a recorded BNB/USD snapshot (example with BNB at $458: $49,808.29 effective after tick alignment). The LP range is active at **≈$10B upper FDV** (approved 1 Jan 2027; token0 ticks -160350..-38250, token1 38250..160350; effective upper ≈$9.99B; max WBNB at top ≈46,767 / ≈$21.4M). Founder and contributor pay comes from OpsVault from Gate 1: at most 40% of the OpsVault WBNB balance at the start of a calendar month (excluding E4 POL funds), invoiced, co-signed, and paid in WBNB or stablecoins. A Tide POL program through the OpsVault Safe runs after launch/Gate 1, using up to 20% of monthly WBNB inflow with the LP NFT held by the Safe; it does not buy within 60 minutes before an epoch boundary and is not a price floor. Details are in the contracts docs.
 
 TSEA is an experimental community asset with no intrinsic value and no expectation of financial return. Nothing here promises a listing, a price, or a return.
 
@@ -42,12 +42,12 @@ TSEA is an experimental community asset with no intrinsic value and no expectati
 
 Gate 0 must close before any mainnet deployment.
 
-- [x] Contracts implemented and hardened for the internal deep audit: 122 unit test functions + 4 stateful invariant suites (11 invariant functions: FeeRouter, FounderPool/FounderLock, BurnEngine, Bootstrap; 64 runs × 64 calls each) + 5 BSC fork tests passing at `15caea0`. Slither 0.11.6 rerun at `15caea0`: 105 results / 20 detector classes, no high-confidence High or Medium findings; triage is tracked privately.
-- [x] `tools` Rust math mirrors S5-flex and the 4% founder pool; TickMath port is marked GPL-2.0-or-later; `tideseal-keeper` handles chunked oracle growth and settlement, and `tideseal-report` builds Tide Report JSON.
+- [x] Contracts implemented and hardened for the internal deep audit at `eafd1d2`: 144 unit test functions + 4 stateful invariant suites (11 invariant functions: FeeRouter, FounderPool/FounderLock, BurnEngine, Bootstrap; 64 runs × 64 calls each) + 5 BSC fork tests passing (fork rerun 5/5 at `eafd1d2` in Codespace; active $10B range). Local `forge test`: 148 passed, 0 failed, 5 skipped. CI run `53018671152` success. Deploy script/preflight added (`script/Deploy.s.sol`). Slither 0.11.6 at `eafd1d2`: 74 results / 17 detector classes; 7 High/Medium-impact items triaged as known false positives/design checks, none unfixed Critical/High; raw log/JSON tracked privately.
+- [x] `tools` Rust math mirrors S5-flex, the 4% founder pool, and the $10B range at `531fed9` (CI `53018112802` green: 17 core + 11 CLI + 15 keeper + 2 report = 45 tests); TickMath port is GPL-2.0-or-later; keeper mirrors TWAP clamp; `tideseal-report` builds Tide Report JSON.
 - [ ] Independent human review or audit with no open Critical or High findings.
 - [ ] Audit funding or letter of intent secured.
-- [ ] FeeVault behavior verified, full ownership map published, deployment simulation run.
-- [ ] Three separate 2-of-3 Safe multisigs (founder plus two independent signers each) announced before deployment.
+- [ ] FeeVault behavior verified, full ownership map published, deployment rehearsal run.
+- [ ] Three separate Safe multisigs (founder + minimum 2 independent owners, may expand up to 4 independent owners; threshold 2 + founder-required Safe Guard; no recovery timelock) announced before deployment; Safe Guard contract to be built and audited first.
 - [ ] Final parameters frozen; audit commit recorded as the deployment commit.
 
 Progress and open work are tracked on the [TIDESEAL Roadmap](https://github.com/orgs/tideseal/projects/1) board.
