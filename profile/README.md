@@ -38,7 +38,7 @@ TSEA is a meme coin with no intrinsic value and no expectation of financial retu
 Gate 0 must close before any mainnet deployment.
 
 - [x] Contracts implemented with Foundry tests: 52 unit tests, 3 stateful invariant suites (7 invariant functions across FeeRouter, FounderPool/FounderLock, and BurnEngine), and 5 BSC fork tests (one-shot Bootstrap, chunked oracle growth, fee flow + settlement + BP1, below-minSpend retry, circuit-breaker skip). Slither 0.11.6 at commit `a981508` reports no Critical or High findings.
-- [x] `tools` Rust math matches contract outputs for ticks, Bootstrap parameters, BP1, and BurnEngine quotes; `tideseal-keeper` handles chunked oracle growth and settlement, and `tideseal-report` builds Tide Report JSON. Open item: the founder-schedule helpers in `tideseal-core` still use the pre-v1.4 48/24-month locks (see the tools README).
+- [x] `tools` Rust math matches contract outputs for ticks, Bootstrap parameters, founder schedule (Redeem cliff 12 + linear 60 months, fully vested at month 72; Commitment claimable from month 36), BP1, and BurnEngine quotes; `tideseal-keeper` handles chunked oracle growth and settlement, and `tideseal-report` builds Tide Report JSON.
 - [ ] Independent human review or audit with no open Critical or High findings.
 - [ ] Audit funding or letter of intent secured.
 - [ ] FeeVault behavior verified, full ownership map published, deployment simulation run.
