@@ -2,55 +2,122 @@
   <img src="https://raw.githubusercontent.com/tideseal/.github/main/profile/logo.png" alt="TIDESEAL — Keeper the seal and tide wave" width="150">
 </p>
 
-# TIDESEAL
+<h1 align="center">TIDESEAL</h1>
 
-TIDESEAL ($TSEA) is an open-source, ownerless tokenomics reference project on BNB Chain: a fixed-supply BEP-20 token with one PancakeSwap v3 pool, a deterministic weekly buyback-and-burn engine that anyone can trigger, and no admin keys in the token or engine contracts. $TSEA is an experimental community asset with no promised utility or financial return.
+<p align="center"><strong>Open-source, ownerless tokenomics reference project on BNB Chain.</strong></p>
 
-**Status: Gate 0 — build, audit preparation, and tokenomics update (S5-flex, 4% founder pool). Not independently audited, not deployed, no TSEA token exists yet, and there is no presale.**
+<p align="center">
+  <a href="https://github.com/tideseal/contracts/actions/workflows/ci.yml"><img alt="contracts CI" src="https://img.shields.io/github/actions/workflow/status/tideseal/contracts/ci.yml?branch=main&label=contracts%20CI"></a>
+  <a href="https://github.com/tideseal/tools/actions/workflows/ci.yml"><img alt="tools CI" src="https://img.shields.io/github/actions/workflow/status/tideseal/tools/ci.yml?branch=main&label=tools%20CI"></a>
+  <img alt="status" src="https://img.shields.io/badge/status-pre--launch%20%C2%B7%20Gate%200-orange">
+  <img alt="audit" src="https://img.shields.io/badge/independent%20audit-not%20yet%20done-red">
+</p>
+
+> **Gate 0 — pre-launch. Not independently audited, not deployed, no TSEA token exists yet, no presale.** $TSEA is an experimental community asset with no intrinsic value and no promise of utility, listing, price, or return.
+
+## What is TIDESEAL?
+
+TIDESEAL is a public-good Solidity + Rust reference implementation for an **ownerless tokenomics stack** on BNB Chain:
+
+- a fixed-supply BEP-20 token with no owner, mint, pause, blacklist, tax, or proxy;
+- a collect-only LP vault that holds a permanent single-sided PancakeSwap v3 position;
+- an immutable fee router that burns TSEA-side fees and splits WBNB-side fees;
+- a deterministic weekly TWAP buyback-and-burn engine (Tide Engine);
+- a founder alignment pool with S5-flex vesting and pro-rata burn (BP1);
+- a one-shot CREATE bootstrapper + deterministic deploy script;
+- Rust reference math, a permissionless keeper, and a static Tide Report generator.
+
+Everything is transparent and reproducible; the token contracts are immutable after deployment. The repo is meant to be read, forked, tested, and audited before any real value is put on chain.
 
 ## Repositories
 
 | Repository | Visibility | What is inside |
 |---|---|---|
-| [`contracts`](https://github.com/tideseal/contracts) | Public | Solidity 0.8.30 contracts: TSEA, FeeVault, FeeRouter, FounderPool, FounderLock, BurnEngine, Bootstrap one-shot deployer, BurnEngineDeployer, and TickMath. Foundry tests, CI, and the audit scope. |
-| [`tools`](https://github.com/tideseal/tools) | Public | Rust workspace for off-chain work: `tideseal-core` (TickMath port GPL-2.0-or-later, Bootstrap parameter generator, S5-flex founder schedule, BP1 math, BurnEngine quotes), `tideseal-cli`, `tideseal-keeper` (oracle growth and settlement), and `tideseal-report` (Tide Report JSON). |
+| [`contracts`](https://github.com/tideseal/contracts) | Public | Solidity 0.8.30 contracts, 150 unit + 4 invariant-suite/11-invariant + 5 BSC fork tests, deterministic deploy script/preflight, Foundry CI, docs and audit scope. |
+| [`tools`](https://github.com/tideseal/tools) | Public | Rust workspace: `tideseal-core` (TickMath port GPL-2.0-or-later, Bootstrap params, S5-flex schedule, BP1, quotes), `tideseal-cli`, `tideseal-keeper`, `tideseal-report` + static Tide Report site. |
+| [`.github`](https://github.com/tideseal/.github) | Public | Org profile, [SECURITY](SECURITY.md), [CONTRIBUTING](CONTRIBUTING.md), [SUPPORT](SUPPORT.md), and code-of-conduct policy. |
 
-Documentation lives in [`contracts/docs`](https://github.com/tideseal/contracts/tree/main/docs): [TOKENOMICS](https://github.com/tideseal/contracts/blob/main/docs/TOKENOMICS.md), [SECURITY](https://github.com/tideseal/contracts/blob/main/docs/SECURITY.md), [AUDIT-SCOPE](https://github.com/tideseal/contracts/blob/main/docs/AUDIT-SCOPE.md), and [DEPLOYMENT](https://github.com/tideseal/contracts/blob/main/docs/DEPLOYMENT.md).
+Docs: [TOKENOMICS](https://github.com/tideseal/contracts/blob/main/docs/TOKENOMICS.md) · [ARCHITECTURE](https://github.com/tideseal/contracts/blob/main/docs/ARCHITECTURE.md) · [SECURITY](https://github.com/tideseal/contracts/blob/main/docs/SECURITY.md) · [THREAT MODEL](https://github.com/tideseal/contracts/blob/main/docs/THREAT-MODEL.md) · [AUDIT SCOPE](https://github.com/tideseal/contracts/blob/main/docs/AUDIT-SCOPE.md) · [DEPLOYMENT](https://github.com/tideseal/contracts/blob/main/docs/DEPLOYMENT.md) · [FAQ](https://github.com/tideseal/contracts/blob/main/docs/FAQ.md).
 
-## How the token is set up
+## Architecture at a glance
 
-TSEA has a fixed supply of 1,000,000,000 tokens. There is no owner, mint, pause, blacklist, tax, proxy, or voting class in the token contract.
+```mermaid
+flowchart LR
+    D[Deployer EOA] -->|one-shot Bootstrap.deploy| B[Bootstrap]
+    B --> T[TSEA fixed supply]
+    B --> FR[FeeRouter]
+    B --> FP[FounderPool]
+    B --> FL[FounderLock]
+    B --> BE[BurnEngine]
+    B --> FV[FeeVault]
+    FV -->|collect + route| FR
+    FR -->|TSEA 100% burn| T
+    FR -->|WBNB 90%| BE
+    FR -->|5% / 3% / 2%| S[Ops / Bounty / Community Safes]
+    BE -->|weekly TWAP buy + burn| T
+    BE -->|BP1 pro-rata burn| FP
+    FP -->|S5-flex tranches| FL
+    FL -->|founder claims| F[Founder EOA]
+    FV -. holds LP NFT .-> P[Pancake v3 TSEA/WBNB pool]
+    BE <-->|observe / exactOutputSingle| P
+```
 
-960,000,000 TSEA (96%) is minted single-sided into a PancakeSwap v3 TSEA/WBNB pool at the 0.25% fee tier. The LP NFT belongs to `FeeVault`, a collect-only contract, so the position cannot be withdrawn.
+## Tokenomics (spec v1.5)
 
-The remaining 40,000,000 TSEA (4%) is the founder pool in `FounderPool`:
+| Item | Value |
+|---|---|
+| Supply | 1,000,000,000 TSEA fixed; 18 decimals; no owner/mint/pause/blacklist/tax/proxy |
+| Liquidity | **96% = 960,000,000 TSEA** single-sided in PancakeSwap v3 TSEA/WBNB (fee 0.25%); LP NFT held by collect-only `FeeVault` |
+| Founder pool | **4% = 40,000,000 TSEA** |
+| — Redeem | 0.5% = 5,000,000 TSEA; founder-only, fixed launch strike (108,751,725,172 wei/TSEA; 5M costs 0.54375862586 BNB). S5-flex: cumulative eligibility months 13–60 (cliff 12 + linear 48), carry-forward, no mandatory monthly payment; each exercise has cliff 12 + linear 48 from its exercise month; unexercised burnable from month 61 |
+| — Commitment | 3.5% = 35,000,000 TSEA; 36-month cliff + 60 monthly tranches months 37–96 (full month 96); claimable from month 37 |
+| Fees | TSEA-side fees 100% burned. WBNB-side fees: 90% BurnEngine / 5% OpsVault / 3% BountyVault / 2% CommunityVault |
+| Launch / range | Launch target FDV $50,000 (effective $49,808.29 at BNB $458 snapshot); **active upper ≈$10B** (token0 ticks -160350..-38250, token1 38250..160350; effective ≈$9.99B) |
+| BP1 | When BurnEngine burns TSEA, FounderPool burns a pro-rata share of unexercised/unvested T/K; tokens already in FounderLock are not touched |
+| Voting | No special founder class, super-voting, or veto; TSEA is plain ERC-20; optional non-binding off-chain 1T=1V signaling only after Gate 1 |
+| Vault policies (off-chain Safe policy) | E2: founder/contributor pay ≤40% of OpsVault WBNB balance at start of calendar month (excluding E4 POL funds) from Gate 1, invoice + co-signer, WBNB/stable not TSEA. E4: Tide POL after launch/Gate 1, ≤20% monthly WBNB inflow, LP in OpsVault Safe, no POL buy within 60 minutes before an epoch boundary, not a price floor |
 
-- **Redeem — 5,000,000 TSEA (0.5%):** founder-only, paid at the fixed launch strike (108,751,725,172 wei per TSEA; 5M costs 0.54375862586 BNB). Under S5-flex, cumulative eligibility grows linearly from month 13 to month 60 (cliff 12 + 48 months), unused eligibility carries forward, and there is no mandatory monthly payment. Each exercise creates a tranche with a 12-month cliff + 48-month linear vesting from its exercise month; tokens never exercised are burnable from month 61. If the founder exercises last at month 60, that tranche fully vests at month 120.
-- **Commitment — 35,000,000 TSEA (3.5%):** 36-month cliff, then 60 monthly tranches at months 37–96; claimable from month 37, fully vested at month 96.
+## How the Tide Engine works
 
-Both buckets shrink pro-rata each time the buyback engine burns TSEA (BP1); tokens already moved to FounderLock are not touched. This is the only non-liquidity allocation. There is no reserve, airdrop, presale, or team vesting outside these buckets.
+Once per 7-day epoch, within 30 minutes of the boundary, anyone may call `settleEpoch()`:
 
-Fees collected in TSEA are burned in full. WBNB fees split 90% to BurnEngine, 5% to operations, 3% to bounties, and 2% to community.
+1. Reads the 60-minute TWAP ending at the epoch boundary; **clamps it to the LP range** `[tickLower, tickUpper]` before pricing, breaker, quote, baseline, and events.
+2. Optional circuit breaker: skips the epoch if the normalized TSEA TWAP rose more than 487 ticks (~5%) since the last finalized epoch; skips update the baseline, expired epochs do not.
+3. Spends at most 25% of its WBNB reservoir (capped at 2 WBNB, minimum 0.05 WBNB), buys TSEA with `exactOutputSingle`, hard output cap 5,000,000 TSEA and 1.5% slippage headroom (`effectiveIn`).
+4. Burns what it bought, then calls `FounderPool.onProtocolBurn` for BP1.
+5. Fail-closed: insufficient oracle history, transient reverts, or the accepted spot-push limitation leave state unchanged/reservoir intact; no admin can change parameters.
 
-BurnEngine is the Tide Engine. Once per 7-day epoch, within 30 minutes of the boundary, anyone may call `settleEpoch()`. It reads a 60-minute TWAP ending at the boundary, clamps the read to the LP range before pricing (hardening against zero-input boundary skew), spends at most 25% of its WBNB reservoir (capped at 2 WBNB, minimum 0.05 WBNB), buys TSEA with a hard output cap of 5,000,000 TSEA and a 1.5% slippage headroom, burns what it bought, and calls FounderPool to burn its pro-rata share. A circuit breaker skips the protocol's buyback for that epoch if the TWAP rose more than 487 ticks (about 5%) since the last finalized epoch; it does not restrict anyone's trading. There is no owner, keeper privilege, VRF, or upgrade.
+## Verification and audit status
 
-The planned starting FDV is $50,000 at a recorded BNB/USD snapshot (example with BNB at $458: $49,808.29 effective after tick alignment). The LP range is active at **≈$10B upper FDV** (approved 1 Jan 2027; token0 ticks -160350..-38250, token1 38250..160350; effective upper ≈$9.99B; max WBNB at top ≈46,767 / ≈$21.4M). Founder and contributor pay comes from OpsVault from Gate 1: at most 40% of the OpsVault WBNB balance at the start of a calendar month (excluding E4 POL funds), invoiced, co-signed, and paid in WBNB or stablecoins. A Tide POL program through the OpsVault Safe runs after launch/Gate 1, using up to 20% of monthly WBNB inflow with the LP NFT held by the Safe; it does not buy within 60 minutes before an epoch boundary and is not a price floor. Details are in the contracts docs.
-
-TSEA is an experimental community asset with no intrinsic value and no expectation of financial return. Nothing here promises a listing, a price, or a return.
+| Check | Current status (1 Jan 2027) |
+|---|---|
+| Contracts tests | **150 unit test functions + 4 stateful invariant suites (11 invariant functions, 64 runs × 64 calls) + 5 BSC fork tests**. Local: 154 passed, 0 failed, 5 fork skipped; fork rerun 5/5 at `eafd1d2` (src unchanged). |
+| Contracts CI | GitHub Actions run `53025278420` on `659eb2a`: **success** (fmt, build sizes, tests). |
+| Tools tests | `tideseal-core` 17 + `tideseal-cli` 11 + `tideseal-keeper` 15 + `tideseal-report` 2 = **45 tests**; CI run `53025299637` on `de50d6b`: **success**. |
+| Static analysis | Slither 0.11.6 at `eafd1d2` (src unchanged): 74 results / 17 detector classes; 7 High/Medium-impact results triaged as known false positives/design checks; **not an independent audit**; raw log/JSON tracked privately. |
+| Internal review | Spec-to-code review PASS WITH NOTES v1.5 (notes addressed) + 6-lane deep internal audit; **not independent**. |
+| Independent audit | **Not done.** Gate 0 requires independent human review with no open Critical/High before any deployment. |
+| Known residual | Spot-push fail-closed accepted + documented as known limitation (tolerance ~1.25% / ~0.73% at caps; no partial fill/fallback; independent auditor to assess). Deploy script broadcast is 3 sequential txs (private/MEV-protected RPC recommended; rehearsal pending). |
 
 ## Gate 0 checklist
 
 Gate 0 must close before any mainnet deployment.
 
-- [x] Contracts implemented and hardened for the internal deep audit at `659eb2a` (round-2 deploy-verify fix): 150 unit test functions + 4 stateful invariant suites (11 invariant functions: FeeRouter, FounderPool/FounderLock, BurnEngine, Bootstrap; 64 runs × 64 calls each) + 5 BSC fork tests passing (fork rerun 5/5 at `eafd1d2`, src unchanged; active $10B range). Local `forge test`: 154 passed, 0 failed, 5 skipped. CI run `53018671152` success on `eafd1d2`; run `53025278420` on `659eb2a` success. Deploy script/preflight added (`script/Deploy.s.sol`). Slither 0.11.6 at `eafd1d2` (src unchanged): 74 results / 17 detector classes; 7 High/Medium-impact items triaged as known false positives/design checks, none unfixed Critical/High; raw log/JSON tracked privately.
-- [x] `tools` Rust math mirrors S5-flex, the 4% founder pool, and the $10B range at `de50d6b` (comment-only after `531fed9`; CI `53018112802` green: 17 core + 11 CLI + 15 keeper + 2 report = 45 tests; new CI run `53025299637` success); TickMath port is GPL-2.0-or-later; keeper mirrors TWAP clamp; `tideseal-report` builds Tide Report JSON.
+- [x] Contracts implemented and hardened for the internal deep audit: 150 unit test functions + 4 invariant suites (11 invariant functions) + 5 BSC fork tests; 154 passed local; fork 5/5 at `eafd1d2`; CI `53025278420` success; Slither 74/17 triaged (no unfixed Critical/High); deploy script/preflight (`script/Deploy.s.sol`).
+- [x] `tools` Rust math mirrors S5-flex, 4% founder pool, and $10B range (45 tests, CI green); TickMath port GPL-2.0-or-later; keeper mirrors TWAP clamp; Tide Report JSON generator.
 - [ ] Independent human review or audit with no open Critical or High findings.
-- [ ] Audit funding or letter of intent secured.
-- [ ] FeeVault behavior verified, full ownership map published, deployment rehearsal run.
-- [ ] Three separate Safe multisigs (founder + minimum 2 independent owners, may expand up to 4 independent owners; threshold 2 + founder-required Safe Guard; no recovery timelock) announced before deployment; Safe Guard contract to be built and audited first.
+- [ ] Audit funding or letter of intent secured (zero budget; free form routes prepared, not submitted).
+- [ ] FeeVault behavior verified, full ownership map published, deployment rehearsal run (fork/testnet).
+- [ ] Three separate Safe vaults: founder + minimum 2 independent owners (may expand up to 4), threshold 2 + **Founder Guard founder-required** on every tx incl. owner changes; no recovery timelock; Safe Guard contract to be built and audited before Safe creation.
 - [ ] Final parameters frozen; audit commit recorded as the deployment commit.
 
-Progress and open work are tracked on the [TIDESEAL Roadmap](https://github.com/orgs/tideseal/projects/1) board.
+## Principles
+
+- **No sale, no promises.** No presale, public sale, airdrop, token reserve, sell tax, yield, or paid promotion. Nothing here promises a listing, price, or return.
+- **No admin keys.** Core contracts have no owner, upgrade, pause, or rescue path. Deployment commit must equal the audit commit.
+- **Organic only.** No liquidity mining, paid market makers, paid KOLs, giveaway tokens, or fake volume.
+- **Truthful labels.** Internal tests, Slither triage, an attack-surface review, or a community review are not an independent audit. We do not use "audited" until a real report exists.
+- **Security first.** Never share seed phrases/private keys; admins never DM first or ask for funds.
 
 ## Links
 
@@ -58,3 +125,5 @@ Progress and open work are tracked on the [TIDESEAL Roadmap](https://github.com/
 - Rust tools: https://github.com/tideseal/tools
 - Roadmap board: https://github.com/orgs/tideseal/projects/1
 - Website: `tideseal.pages.dev` (planned, not live yet)
+
+> $TSEA is an experimental community asset with no intrinsic value. Nothing in this organization is financial, legal, or tax advice.
